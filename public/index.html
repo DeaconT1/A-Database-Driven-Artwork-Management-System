@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <!-- This meta tag ensures that the website renders correctly across different device sizes, enhancing mobile responsiveness. -->
@@ -10,19 +11,21 @@
 
     <title>Database Application</title>
 </head>
+
 <body>
     <!-- ===================================================================================== -->
     <!-- Display the current status of the database connection. 
          !!HERE TO HELP U DEBUGGING, NOT REQUIRED IN YOUR OWN PROJECT!!
          -->
-    <h1>Database Connection Status: 
+    <h1>Database Connection Status:
         <!-- An in-line placeholder to display connection status. -->
         <span id="dbStatus"> </span>
         <!-- A loading GIF, will be hided once get the status. -->
         <img id="loadingGif" class="loading-gif" src="loading_100px.gif" alt="Loading...">
     </h1>
 
-    <br><hr><br> <!-- ========================================================================= -->
+    <br>
+    <hr><br> <!-- ========================================================================= -->
 
     <!-- Show 'Demotable'. 
         Data will be fetched and inserted here dynamically using JavaScript. -->
@@ -39,15 +42,206 @@
         </tbody>
     </table>
 
-    <br><hr><br> <!-- ========================================================================= -->
+    <h2>Artwork</h2>
+    <table border="1">
+        <thead>
+            <tr>
+                <th>artist_id</th>
+                <th>aw_name</th>
+                <th>location</th>
+                <th>year_created</th>
+                <th>medium</th>
+                <th>artwork_id</th>
+                <th>p_name</th>
+                <th>owner_id</th>
+                <th>t_name</th>
+                <th>m_name</th>
+            </tr>
+        </thead>
+    </table>
+
+    <br>
+    <hr><br>
+
+    <h2>Painting</h2>
+    <table border="1">
+        <thead>
+            <tr>
+                <th>artwork_id</th>
+                <th>support</th>
+            </tr>
+        </thead>
+    </table>
+
+    <br>
+    <hr><br>
+
+    <h2>Sculpture</h2>
+    <table border="1">
+        <thead>
+            <tr>
+                <th>artwork_id</th>
+                <th>size</th>
+                <th>weight</th>
+                <th>technique</th>
+            </tr>
+        </thead>
+    </table>
+
+    <br>
+    <hr><br>
+
+    <h2>Photograph</h2>
+    <table border="1">
+        <thead>
+            <tr>
+                <th>artwork_id</th>
+                <th>color</th>
+                <th>process</th>
+            </tr>
+        </thead>
+    </table>
+
+    <br>
+    <hr><br>
+
+    <h2>Artist</h2>
+    <table border="1">
+        <thead>
+            <tr>
+                <th>artist_id</th>
+                <th>at_name</th>
+                <th>birth_year</th>
+                <th>death_year</th>
+                <th>m_name</th>
+            </tr>
+        </thead>
+    </table>
+
+    <br>
+    <hr><br>
+
+    <h2>Owner</h2>
+    <table border="1">
+        <thead>
+            <tr>
+                <th>owner_id</th>
+                <th>o_name</th>
+                <th>type</th>
+            </tr>
+        </thead>
+    </table>
+
+    <br>
+    <hr><br>
+
+    <h2>Theme</h2>
+    <table border="1">
+        <thead>
+            <tr>
+                <th>t_name</th>
+                <th>description</th>
+                <th>keyword</th>
+            </tr>
+        </thead>
+    </table>
+
+    <br>
+    <hr><br>
+
+    <h2>Images</h2>
+    <table border="1">
+        <thead>
+            <tr>
+                <th>artwork_id</th>
+                <th>url</th>
+                <th>image_no</th>
+            </tr>
+        </thead>
+    </table>
+
+    <br>
+    <hr><br>
+
+    <h2>Movement</h2>
+    <table border="1">
+        <thead>
+            <tr>
+                <th>m_name</th>
+                <th>p_name</th>
+            </tr>
+        </thead>
+    </table>
+
+    <br>
+    <hr><br>
+
+    <h2>Exhibition</h2>
+    <table border="1">
+        <thead>
+            <tr>
+                <th>exhibition_id</th>
+                <th>e_name</th>
+                <th>start_date</th>
+                <th>duration</th>
+            </tr>
+        </thead>
+    </table>
+
+    <br>
+    <hr><br>
+
+    <h2>Venue</h2>
+    <table border="1">
+        <thead>
+            <tr>
+                <th>venue_id</th>
+                <th>v_name</th>
+                <th>location</th>
+            </tr>
+        </thead>
+    </table>
+
+    <br>
+    <hr><br>
+
+    <h2>Exhibited_in</h2>
+    <table border="1">
+        <thead>
+            <tr>
+                <th>artwork_id</th>
+                <th>venue_id</th>
+                <th>exhibition_id</th>
+            </tr>
+        </thead>
+    </table>
+
+    <br>
+    <hr><br>
+
+    <h2>Period</h2>
+    <table border="1">
+        <thead>
+            <tr>
+                <th>p_name</th>
+                <th>range</th>
+                <th>location</th>
+            </tr>
+        </thead>
+    </table>
+
+    <br>
+    <hr><br> <!-- ========================================================================= -->
 
     <h2>Reset Demotable</h2>
-    <p>If you wish to reset the table press on the reset button. If this is the first time you're running this page, you MUST use reset</p>
+    <p>If you wish to reset the table press on the reset button. If this is the first time you're running this page, you
+        MUST use reset</p>
     <button id="resetDemotable"> reset </button> <br>
     <!-- A placeholder to display messages related to the reset operation. -->
     <div id="resetResultMsg"></div>
 
-    <br><hr><br> <!-- ========================================================================= -->
+    <br>
+    <hr><br> <!-- ========================================================================= -->
 
     <h2> Insert Values into DemoTable </h2>
     <form id="insertDemotable">
@@ -58,7 +252,8 @@
     </form>
     <div id="insertResultMsg"></div>
 
-    <br><hr><br> <!-- ========================================================================= -->
+    <br>
+    <hr><br> <!-- ========================================================================= -->
 
     <h2>Update Name in DemoTable</h2>
     <p>The values are case sensitive and if you enter in the wrong case, the update statement will not do anything.</p>
@@ -71,7 +266,8 @@
     <!-- A placeholder to display messages related to the update operation. -->
     <div id="updateNameResultMsg"></div>
 
-    <br><hr><br> <!-- ========================================================================= -->
+    <br>
+    <hr><br> <!-- ========================================================================= -->
 
     <h2>Count the Tuples in DemoTable</h2>
     <button id="countDemotable"> count </button> <br><br>
@@ -82,4 +278,5 @@
     <!-- External JavaScript file that contains the functionality/logic for the operations above. -->
     <script src="scripts.js"></script>
 </body>
+
 </html>
