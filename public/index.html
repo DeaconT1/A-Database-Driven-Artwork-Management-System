@@ -32,51 +32,51 @@
     <table id="demotable" border="1">
         <thead>
             <tr>
-                <!--Table head, need to be adjusted accordingly to align with your own.-->
                 <th>ID</th>
                 <th>Name</th>
             </tr>
         </thead>
-        <tbody>
-        </tbody>
+        <tbody></tbody>
     </table>
-
+    
     <br><hr><br>
-
+    
     <h2>Artwork</h2>
-    <table border="1">
+    <table id="artwork" border="1">
         <thead>
             <tr>
-                <th>artist_id</th>
+                <th>artwork_id</th>
                 <th>aw_name</th>
                 <th>location</th>
                 <th>year_created</th>
                 <th>medium</th>
-                <th>artwork_id</th>
+                <th>artist_id</th>
                 <th>p_name</th>
                 <th>owner_id</th>
                 <th>t_name</th>
                 <th>m_name</th>
             </tr>
         </thead>
+        <tbody></tbody>
     </table>
-
+    
     <br><hr><br>
-
+    
     <h2>Painting</h2>
-    <table border="1">
+    <table id="painting" border="1">
         <thead>
             <tr>
                 <th>artwork_id</th>
                 <th>support</th>
             </tr>
         </thead>
+        <tbody></tbody>
     </table>
-
+    
     <br><hr><br>
-
+    
     <h2>Sculpture</h2>
-    <table border="1">
+    <table id="sculpture" border="1">
         <thead>
             <tr>
                 <th>artwork_id</th>
@@ -85,12 +85,13 @@
                 <th>technique</th>
             </tr>
         </thead>
+        <tbody></tbody>
     </table>
-
+    
     <br><hr><br>
-
+    
     <h2>Photograph</h2>
-    <table border="1">
+    <table id="photograph" border="1">
         <thead>
             <tr>
                 <th>artwork_id</th>
@@ -98,12 +99,13 @@
                 <th>process</th>
             </tr>
         </thead>
+        <tbody></tbody>
     </table>
-
+    
     <br><hr><br>
-
+    
     <h2>Artist</h2>
-    <table border="1">
+    <table id="artist" border="1">
         <thead>
             <tr>
                 <th>artist_id</th>
@@ -113,12 +115,13 @@
                 <th>m_name</th>
             </tr>
         </thead>
+        <tbody></tbody>
     </table>
-
+    
     <br><hr><br>
-
+    
     <h2>Owner</h2>
-    <table border="1">
+    <table id="owner" border="1">
         <thead>
             <tr>
                 <th>owner_id</th>
@@ -126,12 +129,13 @@
                 <th>type</th>
             </tr>
         </thead>
+        <tbody></tbody>
     </table>
-
+    
     <br><hr><br>
-
+    
     <h2>Theme</h2>
-    <table border="1">
+    <table id="theme" border="1">
         <thead>
             <tr>
                 <th>t_name</th>
@@ -139,12 +143,13 @@
                 <th>keyword</th>
             </tr>
         </thead>
+        <tbody></tbody>
     </table>
-
+    
     <br><hr><br>
-
+    
     <h2>Images</h2>
-    <table border="1">
+    <table id="images" border="1">
         <thead>
             <tr>
                 <th>artwork_id</th>
@@ -152,24 +157,26 @@
                 <th>image_no</th>
             </tr>
         </thead>
+        <tbody></tbody>
     </table>
-
+    
     <br><hr><br>
-
+    
     <h2>Movement</h2>
-    <table border="1">
+    <table id="movement" border="1">
         <thead>
             <tr>
                 <th>m_name</th>
                 <th>p_name</th>
             </tr>
         </thead>
+        <tbody></tbody>
     </table>
-
+    
     <br><hr><br>
-
+    
     <h2>Exhibition</h2>
-    <table border="1">
+    <table id="exhibition" border="1">
         <thead>
             <tr>
                 <th>exhibition_id</th>
@@ -178,12 +185,13 @@
                 <th>duration</th>
             </tr>
         </thead>
+        <tbody></tbody>
     </table>
-
+    
     <br><hr><br>
-
+    
     <h2>Venue</h2>
-    <table border="1">
+    <table id="venue" border="1">
         <thead>
             <tr>
                 <th>venue_id</th>
@@ -191,12 +199,13 @@
                 <th>location</th>
             </tr>
         </thead>
+        <tbody></tbody>
     </table>
-
+    
     <br><hr><br>
-
+    
     <h2>Exhibited_in</h2>
-    <table border="1">
+    <table id="exhibited_in" border="1">
         <thead>
             <tr>
                 <th>artwork_id</th>
@@ -204,12 +213,13 @@
                 <th>exhibition_id</th>
             </tr>
         </thead>
+        <tbody></tbody>
     </table>
-
+    
     <br><hr><br>
-
+    
     <h2>Period</h2>
-    <table border="1">
+    <table id="period" border="1">
         <thead>
             <tr>
                 <th>p_name</th>
@@ -217,7 +227,9 @@
                 <th>location</th>
             </tr>
         </thead>
+        <tbody></tbody>
     </table>
+        
 
     <br><hr><br> <!-- ========================================================================= -->
 
@@ -243,9 +255,28 @@
     <br>
     <hr><br> <!-- ========================================================================= -->
 
+    <h2> Insert Values into Artwork </h2>
+    <form id="insertArtwork">
+    Artwork ID: <input type="number" id="insertArtworkId" placeholder="Enter Artwork ID" required> <br><br>
+    Artwork Name: <input type="text" id="insertAwName" placeholder="Enter Artwork Name" maxlength="100" required> <br><br>
+    Location: <input type="text" id="insertLocation" placeholder="Enter Location" maxlength="100" required> <br><br>
+    Year Created: <input type="number" id="insertYearCreated" placeholder="Enter Year Created"> <br><br>
+    Medium: <input type="text" id="insertMedium" placeholder="Enter Medium" maxlength="50"> <br><br>
+    Artist ID: <input type="number" id="insertArtistId" placeholder="Enter Artist ID" required> <br><br>
+    Period Name: <input type="text" id="insertPName" placeholder="Enter Period Name" maxlength="50"> <br><br>
+    Owner ID: <input type="number" id="insertOwnerId" placeholder="Enter Owner ID"> <br><br>
+    Theme Name: <input type="text" id="insertTName" placeholder="Enter Theme Name" maxlength="50"> <br><br>
+    Movement Name: <input type="text" id="insertMName" placeholder="Enter Movement Name" maxlength="50"> <br><br>
+
+    <button type="submit"> insert </button> <br>
+    </form>
+    <div id="insertArtworkResultMsg"></div>
+
+    <br><hr><br>
+
     <h2>Update Name in DemoTable</h2>
     <p>The values are case sensitive and if you enter in the wrong case, the update statement will not do anything.</p>
-    <form id="updataNameDemotable">
+    <form id="updateNameDemotable">
         Old Name: <input type="text" id="updateOldName" placeholder="Enter Old Name" required> <br><br>
         New Name: <input type="text" id="updateNewName" placeholder="Enter New Name" maxlength="20"> <br><br>
 

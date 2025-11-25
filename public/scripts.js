@@ -60,6 +60,31 @@ async function fetchAndDisplayUsers() {
             cell.textContent = field;
         });
     });
+    
+
+    const tables = ['Movement', 'Period', 'Theme', 'Artist', 'Painting', 'Sculpture', 'Photograph', 'Images', 'Exhibition', 'Venue', 'Exhibited_in', 'Owner', 'Artwork'];
+
+    for (const tableName of tables) {
+        const tableElement = document.getElementById(tableName.toLowerCase());
+        if (!tableElement) continue;
+        const tableBody = tableElement.querySelector('tbody');
+
+        const response = await fetch(`/${tableName.toLowerCase()}`, { method: 'GET' });
+        const responseData = await response.json();
+        const tableData = responseData.data;
+
+        if (tableBody) {
+            tableBody.innerHTML = '';
+        }
+
+        tableData.forEach(rowData => {
+            const row = tableBody.insertRow();
+            rowData.forEach((field, index) => {
+                const cell = row.insertCell(index);
+                cell.textContent = field;
+            });
+        });
+    }
 }
 
 // This function resets or initializes the demotable.
@@ -98,6 +123,51 @@ async function insertDemotable(event) {
 
     const responseData = await response.json();
     const messageElement = document.getElementById('insertResultMsg');
+
+    if (responseData.success) {
+        messageElement.textContent = "Data inserted successfully!";
+        fetchTableData();
+    } else {
+        messageElement.textContent = "Error inserting data!";
+    }
+}
+
+// Inserts new records into the artwork.
+async function insertArtwork(event) {
+    event.preventDefault();
+
+    const artwork_idValue = document.getElementById('insertArtworkId').value;
+    const aw_nameValue = document.getElementById('insertAwName').value;
+    const locationValue = document.getElementById('insertLocation').value;
+    const year_createdValue = document.getElementById('insertYearCreated').value;
+    const mediumValue = document.getElementById('insertMedium').value;
+    const artist_idValue = document.getElementById('insertArtistId').value;
+    const p_nameValue = document.getElementById('insertPName').value;
+    const owner_idValue = document.getElementById('insertOwnerId').value;
+    const t_nameValue = document.getElementById('insertTName').value;
+    const m_nameValue = document.getElementById('insertMName').value;
+
+    const response = await fetch('/insert-artwork', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+            artist_id: artist_idValue,
+            aw_name: aw_nameValue,
+            location: locationValue,
+            year_created: year_createdValue,
+            medium: mediumValue,
+            artwork_id: artwork_idValue,
+            p_name: p_nameValue,
+            owner_id: owner_idValue,
+            t_name: t_nameValue,
+            m_name: m_nameValue
+        })
+    });
+
+    const responseData = await response.json();
+    const messageElement = document.getElementById('insertArtworkResultMsg');
 
     if (responseData.success) {
         messageElement.textContent = "Data inserted successfully!";
@@ -163,8 +233,9 @@ window.onload = function() {
     fetchTableData();
     document.getElementById("resetDemotable").addEventListener("click", resetDemotable);
     document.getElementById("insertDemotable").addEventListener("submit", insertDemotable);
-    document.getElementById("updataNameDemotable").addEventListener("submit", updateNameDemotable);
+    document.getElementById("updateNameDemotable").addEventListener("submit", updateNameDemotable);
     document.getElementById("countDemotable").addEventListener("click", countDemotable);
+    document.getElementById("insertArtwork").addEventListener("submit", insertArtwork);
 };
 
 // General function to refresh the displayed table data. 

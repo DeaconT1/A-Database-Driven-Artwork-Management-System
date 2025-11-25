@@ -20,6 +20,23 @@ router.get('/demotable', async (req, res) => {
     res.json({data: tableContent});
 });
 
+const tables = [
+    'Movement', 'Period', 'Theme', 'Artist', 'Painting', 'Sculpture', 
+    'Photograph', 'Images', 'Exhibition', 'Venue', 'Exhibited_in', 'Owner', 'Artwork'
+];
+
+tables.forEach(table => {
+    router.get(`/${table.toLowerCase()}`, async (req, res) => {
+        try {
+            const data = await appService[`fetch${table}FromDb`]();
+            res.json({ data });
+        } catch (err) {
+            console.error(`Error fetching ${table}:`, err);
+            res.status(500).json({ data: [] });
+        }
+    });
+});
+
 router.post("/initiate-demotable", async (req, res) => {
     const initiateResult = await appService.initiateDemotable();
     if (initiateResult) {
@@ -32,6 +49,18 @@ router.post("/initiate-demotable", async (req, res) => {
 router.post("/insert-demotable", async (req, res) => {
     const { id, name } = req.body;
     const insertResult = await appService.insertDemotable(id, name);
+    if (insertResult) {
+        res.json({ success: true });
+    } else {
+        res.status(500).json({ success: false });
+    }
+});
+
+router.post("/insert-artwork", async (req, res) => {
+    const { artist_id, aw_name, location, year_created, medium, artwork_id, p_name, owner_id, t_name, m_name } = req.body;
+    const insertResult = await appService.insertArtwork(
+        artist_id, aw_name, location, year_created, medium, artwork_id, p_name, owner_id, t_name, m_name
+    );
     if (insertResult) {
         res.json({ success: true });
     } else {
