@@ -373,6 +373,62 @@ async function projectPhotograph(event) {
     });
 }
 
+// ================== JOIN: Artwork2 ⋈ Artist by movement ==================
+async function joinArtworkArtist(event) {
+    event.preventDefault();
+
+    const movementInput = document.getElementById('joinMovement');
+    const movement = movementInput.value.trim();
+
+    if (!movement) {
+        alert("Please enter a movement name.");
+        return;
+    }
+
+    const resp = await fetch(
+        '/join-artwork-artist?movement=' + encodeURIComponent(movement),
+        { method: 'GET' }
+    );
+
+    const data = await resp.json();
+
+    const head = document.getElementById('joinArtworkArtistHead');
+    const body = document.getElementById('joinArtworkArtistBody');
+
+    head.innerHTML = '';
+    body.innerHTML = '';
+
+    if (!data.success) {
+        const tr = document.createElement('tr');
+        const td = document.createElement('td');
+        td.colSpan = 4;
+        td.textContent = `Error: ${data.error || 'query failed'}`;
+        tr.appendChild(td);
+        body.appendChild(tr);
+        return;
+    }
+
+    const rows = data.data || [];
+
+    // Attribute for the new joined relation
+    const headers = ['Artwork Name', 'Artist Name', 'Movement', 'Year Created'];
+    headers.forEach(text => {
+        const th = document.createElement('th');
+        th.textContent = text;
+        head.appendChild(th);
+    });
+
+    rows.forEach(row => {
+        const tr = document.createElement('tr');
+        row.forEach(value => {
+            const td = document.createElement('td');
+            td.textContent = value;
+            tr.appendChild(td);
+        });
+        body.appendChild(tr);
+    });
+}
+
 // Updates names in the demotable.
 async function updateNameDemotable(event) {
     event.preventDefault();
@@ -435,6 +491,7 @@ window.onload = function() {
     loadDeleteArtworkOptions();
     document.getElementById("selectPeriodForm").addEventListener("submit", selectPeriod);
     document.addEventListener("submit", projectPhotograph);
+    document.addEventListener("submit", joinArtworkArtist);
     document.getElementById("countDemotable").addEventListener("click", countDemotable);
     document.getElementById("insertArtwork").addEventListener("submit", insertArtwork);
     document.getElementById('updateArtwork').addEventListener('submit', updateArtwork);

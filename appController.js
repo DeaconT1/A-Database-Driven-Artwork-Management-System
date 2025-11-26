@@ -180,6 +180,32 @@ router.get("/project-photograph", async (req, res) => {
     });
 });
 
+// ================== JOIN: Artwork2 ⋈ Artist by movement ==================
+router.get("/join-artwork-artist", async (req, res) => {
+    const { movement } = req.query;
+
+    if (!movement || movement.trim() === '') {
+        return res.status(400).json({
+            success: false,
+            error: "movement is required"
+        });
+    }
+
+    const result = await appService.joinArtworkArtistByMovement(movement.trim());
+
+    if (!result.success) {
+        return res.status(500).json({
+            success: false,
+            error: result.error || "Database error"
+        });
+    }
+
+    return res.json({
+        success: true,
+        data: result.rows
+    });
+});
+
 router.post("/update-name-demotable", async (req, res) => {
     const { oldName, newName } = req.body;
     const updateResult = await appService.updateNameDemotable(oldName, newName);

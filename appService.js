@@ -527,6 +527,35 @@ async function projectPhotograph(selectedCols) {
     });
 }
 
+// ================== JOIN: Artwork2 and Artist by movement ==================
+async function joinArtworkArtistByMovement(movement_name) {
+    return await withOracleDB(async (connection) => {
+        const result = await connection.execute(
+            `SELECT 
+                 A2.aw_name   AS artwork_name,
+                 AR.at_name   AS artist_name,
+                 A2.m_name    AS movement,
+                 A2.year_created
+             FROM Artwork2 A2
+             JOIN Artist AR
+               ON A2.artist_id = AR.artist_id
+             WHERE A2.m_name = :movement_name`,
+            [movement_name]
+        );
+
+        return {
+            success: true,
+            rows: result.rows
+        };
+    }).catch((err) => {
+        console.error('Error in joinArtworkArtistByMovement:', err);
+        return {
+            success: false,
+            error: err.message
+        };
+    });
+}
+
 
 async function updateNameDemotable(oldName, newName) {
     return await withOracleDB(async (connection) => {
@@ -563,6 +592,7 @@ module.exports = {
     deleteArtwork,
     selectPeriodByYearAndLocation,
     projectPhotograph,
+    joinArtworkArtistByMovement,
     fetchArtworkFromDb,
     fetchOwnerFromDb,
     fetchMovementFromDb,
