@@ -177,6 +177,39 @@ async function insertArtwork(event) {
     }
 }
 
+async function updateArtwork(event) {
+    event.preventDefault();
+
+    const body = {
+        artwork_id: document.getElementById('upd_artwork_id').value,
+        aw_name: document.getElementById('upd_aw_name').value,
+        location: document.getElementById('upd_location').value,
+        year_created: document.getElementById('upd_year_created').value,
+        medium: document.getElementById('upd_medium').value,
+        artist_id: document.getElementById('upd_artist_id').value,
+        p_name: document.getElementById('upd_p_name').value,
+        owner_id: document.getElementById('upd_owner_id').value,
+        t_name: document.getElementById('upd_t_name').value,
+        m_name: document.getElementById('upd_m_name').value
+    };
+
+    const response = await fetch('/update-artwork', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+    });
+
+    const data = await response.json();
+    const msg = document.getElementById('updateArtworkResultMsg');
+
+    if (data.success) {
+        msg.textContent = 'Artwork updated successfully!';
+        fetchArtwork();
+    } else {
+        msg.textContent = `Error updating artwork: ${data.error || ''}`;
+    }
+}
+
 // Updates names in the demotable.
 async function updateNameDemotable(event) {
     event.preventDefault();
@@ -236,6 +269,7 @@ window.onload = function() {
     document.getElementById("updateNameDemotable").addEventListener("submit", updateNameDemotable);
     document.getElementById("countDemotable").addEventListener("click", countDemotable);
     document.getElementById("insertArtwork").addEventListener("submit", insertArtwork);
+    document.getElementById('updateArtwork').addEventListener('submit', updateArtwork);
 };
 
 // General function to refresh the displayed table data. 

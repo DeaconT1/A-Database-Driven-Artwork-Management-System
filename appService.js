@@ -276,6 +276,142 @@ async function insertArtwork(
     }).catch(() => false);
 }
 
+async function updateArtwork(
+    artwork_id,
+    artist_id,
+    aw_name,
+    location,
+    year_created,
+    medium,
+    p_name,
+    owner_id,
+    t_name,
+    m_name
+) {
+    return await withOracleDB(async (connection) => {
+        try {
+            // Get the full table for Artwork
+            const current = await connection.execute(
+                `
+                SELECT 
+                    a2.artist_id,
+                    a2.aw_name,
+                    a2.location,
+                    a2.year_created,
+                    a2.medium,
+                    a2.owner_id,
+                    a2.t_name,
+                    a2.m_name,
+                    a1.p_name
+                FROM Artwork2 a2
+                JOIN Artwork1 a1
+                  ON a1.year_created = a2.year_created
+                 AND a1.location    = a2.location
+                WHERE a2.artwork_id = :artwork_id
+                `,
+                { artwork_id }
+            );
+
+            if (current.rows.length === 0) {
+                return {
+                    success: false,
+                    error: "No artwork found with this artwork_id.",
+                    code: null
+                };
+            }
+
+            const row = current.rows[0];
+            const [
+                old_artist_id,
+                old_aw_name,
+                old_location,
+                old_year_created,
+                old_medium,
+                old_owner_id,
+                old_t_name,
+                old_m_name,
+                old_p_name
+            ] = row;
+
+            // Keep the previous value if input is empty
+            const new_artist_id   = (artist_id   === '' || artist_id   == null) ? old_artist_id   : artist_id;
+            const new_aw_name     = (aw_name     === '' || aw_name     == null) ? old_aw_name     : aw_name;
+            const new_location    = (location    === '' || location    == null) ? old_location    : location;
+            const new_year_created= (year_created=== '' || year_created== null) ? old_year_created: year_created;
+            const new_medium      = (medium      === '' || medium      == null) ? old_medium      : medium;
+            const new_owner_id    = (owner_id    === '' || owner_id    == null) ? old_owner_id    : owner_id;
+            const new_t_name      = (t_name      === '' || t_name      == null) ? old_t_name      : t_name;
+            const new_m_name      = (m_name      === '' || m_name      == null) ? old_m_name      : m_name;
+            const new_p_name      = (p_name      === '' || p_name      == null) ? old_p_name      : p_name;
+
+            // Update Artwork2
+            const r2 = await connection.execute(
+                `UPDATE Artwork2
+                    SET artist_id    = :artist_id,
+                        aw_name      = :aw_name,
+                        medium       = :medium,
+                        owner_id     = :owner_id,
+                        t_name       = :t_name,
+                        m_name       = :m_name,
+                        year_created = :year_created,
+                        location     = :location
+                  WHERE artwork_id   = :artwork_id`,
+                {
+                    artwork_id,
+                    artist_id:    new_artist_id,
+                    aw_name:      new_aw_name,
+                    medium:       new_medium,
+                    owner_id:     new_owner_id,
+                    t_name:       new_t_name,
+                    m_name:       new_m_name,
+                    year_created: new_year_created,
+                    location:     new_location
+                }
+            );
+
+            if ((r2.rowsAffected ?? 0) === 0) {
+                await connection.rollback();
+                return {
+                    success: false,
+                    error: "Update on Artwork2 failed (no rows affected).",
+                    code: null
+                };
+            }
+
+            // Update Artwork1
+            const r1 = await connection.execute(
+                `UPDATE Artwork1
+                    SET year_created = :new_year,
+                        location     = :new_location,
+                        p_name       = :p_name
+                  WHERE year_created = :old_year
+                    AND location     = :old_location`,
+                {
+                    new_year:     new_year_created,
+                    new_location: new_location,
+                    p_name:       new_p_name,
+                    old_year:     old_year_created,
+                    old_location: old_location
+                }
+            );
+
+            await connection.commit();
+
+            return { success: true };
+
+        } catch (err) {
+            try { await connection.rollback(); } catch (e) { console.error("Rollback failed:", e); }
+
+            return {
+                success: false,
+                error: err.message,
+                code: err.errorNum
+            };
+        }
+    });
+}
+
+
 
 async function updateNameDemotable(oldName, newName) {
     return await withOracleDB(async (connection) => {
@@ -306,6 +442,7 @@ module.exports = {
     initiateDemotable,
     insertDemotable, 
     insertArtwork,
+    updateArtwork,
     updateNameDemotable, 
     countDemotable,
     fetchArtworkFromDb,
