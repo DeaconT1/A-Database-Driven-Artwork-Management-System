@@ -106,6 +106,29 @@ router.post("/update-artwork", async (req, res) => {
     }
 });
 
+router.post("/delete-artwork", async (req, res) => {
+    const { artwork_id } = req.body;
+
+    if (!artwork_id) {
+        return res.status(400).json({
+            success: false,
+            error: "artwork_id is required."
+        });
+    }
+
+    const result = await appService.deleteArtwork(artwork_id);
+
+    if (result.success) {
+        return res.json({ success: true });
+    } else {
+        return res.status(400).json({
+            success: false,
+            error: result.error,
+            code: result.code
+        });
+    }
+});
+
 router.post("/update-name-demotable", async (req, res) => {
     const { oldName, newName } = req.body;
     const updateResult = await appService.updateNameDemotable(oldName, newName);

@@ -210,6 +210,67 @@ async function updateArtwork(event) {
     }
 }
 
+async function loadDeleteArtworkOptions() {
+    const select = document.getElementById('deleteArtworkSelect');
+    if (!select) return;
+
+    const resp = await fetch('/artwork', { method: 'GET' });
+    const respData = await resp.json();
+
+    const rows = respData.data || [];
+
+    select.innerHTML = '<option value="" disabled selected>Select an artwork</option>';
+
+    rows.forEach(row => {
+        const artwork_id = row[0];
+        const aw_name    = row[1];  
+    
+        const opt = document.createElement('option');
+        opt.value = artwork_id;
+        opt.textContent = `${artwork_id} - ${aw_name}`;
+        select.appendChild(opt);
+    });
+}
+
+// Submit delete event
+async function deleteArtwork(event) {
+    event.preventDefault();
+
+    const select = document.getElementById('deleteArtworkSelect');
+    const artworkId = select.value;
+    const msgElem = document.getElementById('deleteArtworkResultMsg');
+
+    if (!artworkId) {
+        msgElem.textContent = "Please select an artwork to delete.";
+        return;
+    }
+
+    try {
+        const resp = await fetch('/delete-artwork', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ artwork_id: artworkId })
+        });
+
+        const data = await resp.json();
+
+        if (data.success) {
+            msgElem.textContent = "Artwork deleted successfully.";
+
+            // Give user the list of artworks that could be deleted
+            if (typeof fetchArtworkTable === 'function') {
+                await fetchArtworkTable();  
+            }
+            await loadDeleteArtworkOptions();
+        } else {
+            msgElem.textContent = data.error || "Error deleting artwork.";
+        }
+    } catch (e) {
+        console.error(e);
+        msgElem.textContent = "Network or server error while deleting.";
+    }
+}
+
 // Updates names in the demotable.
 async function updateNameDemotable(event) {
     event.preventDefault();
@@ -239,6 +300,7 @@ async function updateNameDemotable(event) {
     }
 }
 
+
 // Counts rows in the demotable.
 // Modify the function accordingly if using different aggregate functions or procedures.
 async function countDemotable() {
@@ -267,6 +329,11 @@ window.onload = function() {
     document.getElementById("resetDemotable").addEventListener("click", resetDemotable);
     document.getElementById("insertDemotable").addEventListener("submit", insertDemotable);
     document.getElementById("updateNameDemotable").addEventListener("submit", updateNameDemotable);
+    const deleteForm = document.getElementById('deleteArtwork');
+    if (deleteForm) {
+        deleteForm.addEventListener('submit', deleteArtwork);
+    }
+    loadDeleteArtworkOptions();
     document.getElementById("countDemotable").addEventListener("click", countDemotable);
     document.getElementById("insertArtwork").addEventListener("submit", insertArtwork);
     document.getElementById('updateArtwork').addEventListener('submit', updateArtwork);

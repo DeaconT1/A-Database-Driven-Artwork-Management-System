@@ -411,6 +411,63 @@ async function updateArtwork(
     });
 }
 
+async function deleteArtwork(artwork_id) {
+    return await withOracleDB(async (connection) => {
+        try {
+            await connection.execute(
+                `DELETE FROM Exhibited_in WHERE artwork_id = :id`,
+                { id: artwork_id }
+            );
+
+            await connection.execute(
+                `DELETE FROM Images WHERE artwork_id = :id`,
+                { id: artwork_id }
+            );
+
+            await connection.execute(
+                `DELETE FROM Painting WHERE artwork_id = :id`,
+                { id: artwork_id }
+            );
+
+            await connection.execute(
+                `DELETE FROM Sculpture WHERE artwork_id = :id`,
+                { id: artwork_id }
+            );
+
+            await connection.execute(
+                `DELETE FROM Photograph WHERE artwork_id = :id`,
+                { id: artwork_id }
+            );
+
+            const r2 = await connection.execute(
+                `DELETE FROM Artwork2 WHERE artwork_id = :id`,
+                { id: artwork_id }
+            );
+
+            if ((r2.rowsAffected ?? 0) === 0) {
+                await connection.rollback();
+                return {
+                    success: false,
+                    error: "No artwork found with this ID.",
+                    code: null
+                };
+            }
+
+            await connection.commit();
+            return { success: true };
+
+        } catch (err) {
+            try { await connection.rollback(); } catch (e) { console.error("Rollback failed:", e); }
+            console.error("Error in deleteArtwork:", err);
+
+            return {
+                success: false,
+                error: err.message,
+                code: err.errorNum
+            };
+        }
+    });
+}
 
 
 async function updateNameDemotable(oldName, newName) {
@@ -445,6 +502,7 @@ module.exports = {
     updateArtwork,
     updateNameDemotable, 
     countDemotable,
+    deleteArtwork,
     fetchArtworkFromDb,
     fetchOwnerFromDb,
     fetchMovementFromDb,
