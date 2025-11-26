@@ -271,6 +271,46 @@ async function deleteArtwork(event) {
     }
 }
 
+// Selection: 查询某年份 + 地点对应的 Period
+async function selectPeriod(event) {
+    event.preventDefault();
+
+    const yearInput = document.getElementById('selectYear');
+    const locInput  = document.getElementById('selectLocation');
+    const resultDiv = document.getElementById('selectPeriodResult');
+
+    const year = yearInput.value.trim();
+    const location = locInput.value.trim();
+
+    if (!year || !location) {
+        resultDiv.textContent = "Please enter both year and location.";
+        return;
+    }
+
+    const resp = await fetch(`/select-period?year=${encodeURIComponent(year)}&location=${encodeURIComponent(location)}`, {
+        method: 'GET'
+    });
+
+    const data = await resp.json();
+
+    if (!data.success) {
+        resultDiv.textContent = `Error: ${data.error || 'query failed'}`;
+        return;
+    }
+
+    const rows = data.data || [];
+
+    if (rows.length === 0) {
+        resultDiv.textContent = "No period found for this year and location.";
+    } else {
+        // rows: [ [p_name, range, location], ... ]
+        const lines = rows.map(
+            r => `Period: ${r[0]} (range: ${r[1]}, location: ${r[2]})`
+        );
+        resultDiv.textContent = lines.join(" | ");
+    }
+}
+
 // Updates names in the demotable.
 async function updateNameDemotable(event) {
     event.preventDefault();
@@ -329,11 +369,9 @@ window.onload = function() {
     document.getElementById("resetDemotable").addEventListener("click", resetDemotable);
     document.getElementById("insertDemotable").addEventListener("submit", insertDemotable);
     document.getElementById("updateNameDemotable").addEventListener("submit", updateNameDemotable);
-    const deleteForm = document.getElementById('deleteArtwork');
-    if (deleteForm) {
-        deleteForm.addEventListener('submit', deleteArtwork);
-    }
+    document.addEventListener('submit', deleteArtwork);
     loadDeleteArtworkOptions();
+    document.getElementById("selectPeriodForm").addEventListener("submit", selectPeriod);
     document.getElementById("countDemotable").addEventListener("click", countDemotable);
     document.getElementById("insertArtwork").addEventListener("submit", insertArtwork);
     document.getElementById('updateArtwork').addEventListener('submit', updateArtwork);

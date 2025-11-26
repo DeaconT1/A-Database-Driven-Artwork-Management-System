@@ -469,6 +469,28 @@ async function deleteArtwork(artwork_id) {
     });
 }
 
+async function selectPeriodByYearAndLocation(year, location) {
+    return await withOracleDB(async (connection) => {
+        const result = await connection.execute(
+            `
+            SELECT p_name, range, location
+            FROM Period
+            WHERE location = :loc
+            AND :yr BETWEEN 
+                TO_NUMBER(SUBSTR(range, 1, INSTR(range, '-') - 1))
+            AND 
+                TO_NUMBER(SUBSTR(range, INSTR(range, '-') + 1))
+            `,
+            { loc: location, yr: Number(year) }
+        );
+
+        return { success: true, rows: result.rows };
+    }).catch(err => {
+        console.error(err);
+        return { success: false, error: err.message };
+    });
+}
+
 
 async function updateNameDemotable(oldName, newName) {
     return await withOracleDB(async (connection) => {
@@ -503,6 +525,7 @@ module.exports = {
     updateNameDemotable, 
     countDemotable,
     deleteArtwork,
+    selectPeriodByYearAndLocation,
     fetchArtworkFromDb,
     fetchOwnerFromDb,
     fetchMovementFromDb,

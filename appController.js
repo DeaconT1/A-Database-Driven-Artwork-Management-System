@@ -129,6 +129,32 @@ router.post("/delete-artwork", async (req, res) => {
     }
 });
 
+// Selection
+router.get("/select-period", async (req, res) => {
+    const { year, location } = req.query;
+
+    if (!year || !location) {
+        return res.status(400).json({
+            success: false,
+            error: "year and location are required"
+        });
+    }
+
+    const result = await appService.selectPeriodByYearAndLocation(year, location);
+
+    if (!result.success) {
+        return res.status(500).json({
+            success: false,
+            error: result.error || "Database error"
+        });
+    }
+
+    return res.json({
+        success: true,
+        data: result.rows
+    });
+});
+
 router.post("/update-name-demotable", async (req, res) => {
     const { oldName, newName } = req.body;
     const updateResult = await appService.updateNameDemotable(oldName, newName);
