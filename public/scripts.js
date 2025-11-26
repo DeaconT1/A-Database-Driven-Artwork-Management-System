@@ -311,6 +311,68 @@ async function selectPeriod(event) {
     }
 }
 
+// Projection: Choose attributes of Photograph (color / process)
+async function projectPhotograph(event) {
+    event.preventDefault();
+
+    const cols = [];
+    if (document.getElementById('projColor').checked) {
+        cols.push('color');
+    }
+    if (document.getElementById('projProcess').checked) {
+        cols.push('process');
+    }
+
+    if (cols.length === 0) {
+        alert("Please select at least one attribute (color or process).");
+        return;
+    }
+
+    const resp = await fetch(
+        '/project-photograph?cols=' + encodeURIComponent(cols.join(',')),
+        { method: 'GET' }
+    );
+
+    const data = await resp.json();
+
+    const headRow = document.getElementById('projectionPhotographHead');
+    const body    = document.getElementById('projectionPhotographBody');
+
+    headRow.innerHTML = '';
+    body.innerHTML    = '';
+
+    if (!data.success) {
+        const tr = document.createElement('tr');
+        const td = document.createElement('td');
+        td.colSpan = 2;
+        td.textContent = `Error: ${data.error || 'query failed'}`;
+        tr.appendChild(td);
+        body.appendChild(tr);
+        return;
+    }
+
+    const columns = data.columns;   // ['color'] or ['color','process']
+    const rows    = data.data || [];
+
+    
+    columns.forEach(col => {
+        const th = document.createElement('th');
+        th.textContent = col;
+        headRow.appendChild(th);
+    });
+
+    
+    rows.forEach(row => {
+        const tr = document.createElement('tr');
+        row.forEach(value => {
+            const td = document.createElement('td');
+            td.textContent = value;
+            tr.appendChild(td);
+        });
+        body.appendChild(tr);
+    });
+}
+
 // Updates names in the demotable.
 async function updateNameDemotable(event) {
     event.preventDefault();
@@ -372,6 +434,7 @@ window.onload = function() {
     document.addEventListener('submit', deleteArtwork);
     loadDeleteArtworkOptions();
     document.getElementById("selectPeriodForm").addEventListener("submit", selectPeriod);
+    document.addEventListener("submit", projectPhotograph);
     document.getElementById("countDemotable").addEventListener("click", countDemotable);
     document.getElementById("insertArtwork").addEventListener("submit", insertArtwork);
     document.getElementById('updateArtwork').addEventListener('submit', updateArtwork);

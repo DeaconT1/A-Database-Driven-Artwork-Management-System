@@ -491,6 +491,42 @@ async function selectPeriodByYearAndLocation(year, location) {
     });
 }
 
+async function projectPhotograph(selectedCols) {
+    return await withOracleDB(async (connection) => {
+        // Prevent from injection
+        const cols = [];
+        if (selectedCols.includes('color')) {
+            cols.push('color');
+        }
+        if (selectedCols.includes('process')) {
+            cols.push('process');
+        }
+
+        // Project both if chose none
+        if (cols.length === 0) {
+            cols.push('color', 'process');
+        }
+
+        const selectClause = cols.join(', ');
+
+        const result = await connection.execute(
+            `SELECT DISTINCT ${selectClause} FROM Photograph`
+        );
+
+        return {
+            success: true,
+            columns: cols,
+            rows: result.rows
+        };
+    }).catch((err) => {
+        console.error('Error in projectPhotograph:', err);
+        return {
+            success: false,
+            error: err.message
+        };
+    });
+}
+
 
 async function updateNameDemotable(oldName, newName) {
     return await withOracleDB(async (connection) => {
@@ -526,6 +562,7 @@ module.exports = {
     countDemotable,
     deleteArtwork,
     selectPeriodByYearAndLocation,
+    projectPhotograph,
     fetchArtworkFromDb,
     fetchOwnerFromDb,
     fetchMovementFromDb,

@@ -155,6 +155,31 @@ router.get("/select-period", async (req, res) => {
     });
 });
 
+// Projection on Photograph: The user can choose either color / process / both
+router.get("/project-photograph", async (req, res) => {
+    const { cols } = req.query;
+    let selected = [];
+
+    if (cols) {
+        selected = cols.split(',').map(c => c.trim());
+    }
+
+    const result = await appService.projectPhotograph(selected);
+
+    if (!result.success) {
+        return res.status(500).json({
+            success: false,
+            error: result.error || "Database error"
+        });
+    }
+
+    return res.json({
+        success: true,
+        columns: result.columns,
+        data: result.rows
+    });
+});
+
 router.post("/update-name-demotable", async (req, res) => {
     const { oldName, newName } = req.body;
     const updateResult = await appService.updateNameDemotable(oldName, newName);
