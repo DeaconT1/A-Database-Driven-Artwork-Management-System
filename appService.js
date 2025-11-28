@@ -571,6 +571,21 @@ async function groupArtworkByTheme() {
     }).catch(() => false);
 }
 
+async function groupArtworkByThemeHavingMoreThanOneArtworks() {
+    return await withOracleDB(async (connection) => {
+        const result = await connection.execute(
+            `SELECT T.t_name AS theme, COUNT(A.artwork_id) AS num_artworks
+             FROM Theme T
+             LEFT JOIN Artwork2 A ON T.t_name = A.t_name
+             GROUP BY T.t_name
+             HAVING COUNT(A.artwork_id) > 1
+             ORDER BY num_artworks DESC`,
+            [], 
+            { autoCommit: true }
+        );
+        return result.rows;
+    }).catch(() => false);
+}
 
 async function updateNameDemotable(oldName, newName) {
     return await withOracleDB(async (connection) => {
@@ -621,5 +636,6 @@ module.exports = {
     fetchExhibitionFromDb,
     fetchVenueFromDb,
     fetchExhibited_inFromDb,
-    groupArtworkByTheme
+    groupArtworkByTheme,
+    groupArtworkByThemeHavingMoreThanOneArtworks
 };

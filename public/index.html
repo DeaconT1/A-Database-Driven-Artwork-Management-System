@@ -429,8 +429,22 @@
 
     <br><hr><br>
 
+    <h2>Finding Themes With More Than One Artworks</h2>
+    <form id="groupArtworkByThemeMore">
+        <button type="button" onclick="groupArtworkByThemeHavingMoreThanOneArtworks()">Find out!</button>
+    </form>
+    <div id="groupResultMsg"></div>
+    <table id="groupArtworkByThemeMoreTable" border="1">
+        <thead>
+            <tr id="groupArtworkByThemeMoreHead"></tr>
+        </thead>
+        <tbody id="groupArtworkByThemeMoreBody"></tbody>
+    </table>
+
+    <br><hr><br>
+
     <h2>Update Name in DemoTable</h2>
-    <p>The values are case sensitive and if you enter in the wrong case, the update statement will not do anything.</p>
+    <p>The values are case sensitive and oif you enter in the wrong case, the update statement will not do anything.</p>
     <form id="updateNameDemotable">
         Old Name: <input type="text" id="updateOldName" placeholder="Enter Old Name" required> <br><br>
         New Name: <input type="text" id="updateNewName" placeholder="Enter New Name" maxlength="20"> <br><br>

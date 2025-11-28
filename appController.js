@@ -216,6 +216,16 @@ router.get("/groupArtworkByTheme", async (req, res) => {
     }
 });
 
+// GET: /groupArtworkByThemeMore
+router.get("/groupArtworkByThemeMore", async (req, res) => {
+    const result = await appService.groupArtworkByThemeHavingMoreThanOneArtworks();
+    if (result) {
+        res.json({ success: true, result: result });
+    } else {
+        res.status(500).json({ success: false });
+    }
+});
+
 
 router.post("/update-name-demotable", async (req, res) => {
     const { oldName, newName } = req.body;
