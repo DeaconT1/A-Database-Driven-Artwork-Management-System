@@ -20,6 +20,19 @@ router.get('/demotable', async (req, res) => {
     res.json({data: tableContent});
 });
 
+router.post("/reset-database", async (req, res) => {
+    try {
+        const success = await appService.resetDatabase();
+        if (success) {
+            res.json({ success: true });
+        } else {
+            res.status(500).json({ success: false, error: "Reset failed." });
+        }
+    } catch (err) {
+        res.status(500).json({ success: false, error: err.message });
+    }
+});
+
 const tables = [
     'Movement', 'Period', 'Theme', 'Artist', 'Painting', 'Sculpture', 
     'Photograph', 'Images', 'Exhibition', 'Venue', 'Exhibited_in', 'Owner', 'Artwork'
@@ -240,6 +253,15 @@ router.get("/nested-periods", async (req, res) => {
             success: false,
             error: err.message
         });
+    }
+});
+
+router.get("/division-artwork-all-venues", async (req, res) => {
+    try {
+        const result = await appService.getArtworksExhibitedInAllVenues();
+        res.json({ success: true, data: result });
+    } catch (err) {
+        res.status(500).json({ success: false, error: err.message });
     }
 });
 

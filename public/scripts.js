@@ -103,6 +103,27 @@ async function resetDemotable() {
     }
 }
 
+async function resetDatabase() {
+    const msg = document.getElementById("resetDatabaseMsg");
+    msg.textContent = "Resetting database... please wait.";
+
+    try {
+        const response = await fetch("/reset-database", { method: "POST" });
+        const data = await response.json();
+
+        if (data.success) {
+            msg.textContent = "Database reset successfully!";
+            fetchTableData();
+            loadDeleteArtworkOptions();
+        } else {
+            msg.textContent = "Error resetting database: " + (data.error || "");
+        }
+    } catch (err) {
+        msg.textContent = "Network error while resetting database.";
+        console.error(err);
+    }
+}
+
 // Inserts new records into the demotable.
 async function insertDemotable(event) {
     event.preventDefault();
@@ -597,6 +618,50 @@ async function runNestedPeriodsQuery(event) {
     }
 }
 
+async function runDivision(event) {
+    event.preventDefault();
+
+    const resp = await fetch("/division-artwork-all-venues");
+    const data = await resp.json();
+
+    const tbody = document.getElementById("divisionBody");
+    tbody.innerHTML = "";   // always clear old data
+
+    // Error from backend
+    if (!data.success) {
+        const tr = document.createElement("tr");
+        const td = document.createElement("td");
+        td.colSpan = 2;
+        td.textContent = "Error: " + (data.error || "Unknown error");
+        tr.appendChild(td);
+        tbody.appendChild(tr);
+        return;
+    }
+
+    // If empty
+    if (!data.data || data.data.length === 0) {
+        const tr = document.createElement("tr");
+        const td = document.createElement("td");
+        td.colSpan = 2;
+        td.textContent = "No artworks were exhibited in ALL venues.";
+        tr.appendChild(td);
+        tbody.appendChild(tr);
+        return;
+    }
+
+    // Not null
+    data.data.forEach(row => {
+        const tr = document.createElement("tr");
+
+        row.forEach(col => {
+            const td = document.createElement("td");
+            td.textContent = col;
+            tr.appendChild(td);
+        });
+
+        tbody.appendChild(tr);
+    });
+}
 // Updates names in the demotable.
 async function updateNameDemotable(event) {
     event.preventDefault();
@@ -653,21 +718,56 @@ async function countDemotable() {
 window.onload = function () {
     checkDbConnection();
     fetchTableData();
-    document.getElementById("resetDemotable").addEventListener("click", resetDemotable);
-    document.getElementById("insertDemotable").addEventListener("submit", insertDemotable);
-    document.getElementById("updateNameDemotable").addEventListener("submit", updateNameDemotable);
-    document.addEventListener('submit', deleteArtwork);
-    loadDeleteArtworkOptions();
-    document.getElementById("selectPeriodForm").addEventListener("submit", selectPeriod);
-    document.addEventListener("submit", projectPhotograph);
+    // reset demotable
+    const btnResetDemo = document.getElementById("resetDemotable");
+    if (btnResetDemo) btnResetDemo.addEventListener("click", resetDemotable);
+
+    // reset our table(artwork)
+    const resetDB = document.getElementById("resetDatabaseBtn");
+    if (resetDB) resetDB.addEventListener("click", resetDatabase);
+
+    // insert demotable
+    const formInsertDemo = document.getElementById("insertDemotable");
+    if (formInsertDemo) formInsertDemo.addEventListener("submit", insertDemotable);
+
+    // update demotable name
+    const formUpdateDemo = document.getElementById("updateNameDemotable");
+    if (formUpdateDemo) formUpdateDemo.addEventListener("submit", updateNameDemotable);
+
+    // delete artwork
+    const deleteForm = document.getElementById("deleteArtwork");
+    if (deleteForm) deleteForm.addEventListener("submit", deleteArtwork);
+
+    // load options for delete
+    if (typeof loadDeleteArtworkOptions === "function") loadDeleteArtworkOptions();
+
+    // select period
+    const selectPeriodForm = document.getElementById("selectPeriodForm");
+    if (selectPeriodForm) selectPeriodForm.addEventListener("submit", selectPeriod);
+
+    // projection
+    const projForm = document.getElementById("projectPhotographForm");
+    if (projForm) projForm.addEventListener("submit", projectPhotograph);
+
+    // join
     const joinForm = document.getElementById("joinArtworkArtistForm");
-    if (joinForm) {
-        joinForm.addEventListener("submit", joinArtworkArtist);
-    }
-    document.getElementById("countDemotable").addEventListener("click", countDemotable);
-    document.getElementById("insertArtwork").addEventListener("submit", insertArtwork);
-    document.getElementById('updateArtwork').addEventListener('submit', updateArtwork);
-    document.addEventListener('submit', runNestedPeriodsQuery);
+    if (joinForm) joinForm.addEventListener("submit", joinArtworkArtist);
+
+    // division
+    const divisionForm = document.getElementById("divisionForm");
+    if (divisionForm) divisionForm.addEventListener("submit", runDivision);
+
+    // nested aggregation
+    const nestedForm = document.getElementById("nestedAggForm");
+    if (nestedForm) nestedForm.addEventListener("submit", runNestedPeriodsQuery);
+
+    // insert artwork
+    const formInsertArtwork = document.getElementById("insertArtwork");
+    if (formInsertArtwork) formInsertArtwork.addEventListener("submit", insertArtwork);
+
+    // update artwork
+    const formUpdateArtwork = document.getElementById("updateArtwork");
+    if (formUpdateArtwork) formUpdateArtwork.addEventListener("submit", updateArtwork);
 };
 
 // General function to refresh the displayed table data. 

@@ -2,6 +2,7 @@ const oracledb = require('oracledb');
 const loadEnvFile = require('./utils/envUtil');
 
 const envVariables = loadEnvFile('./.env');
+const fs = require('fs');
 
 // Database configuration setup. Ensure your .env file has the required database credentials.
 const dbConfig = {
@@ -82,6 +83,38 @@ async function fetchDemotableFromDb() {
         return result.rows;
     }).catch(() => {
         return [];
+    });
+}
+
+async function resetDatabase() {
+    return await withOracleDB(async (connection) => {
+        try {
+            let sql = fs.readFileSync("./artwork.sql", "utf8");
+
+            // Split into individual statements by semicolon
+            const statements = sql
+                .split(";")
+                .map(s => s.trim())
+                .filter(s => s.length > 0);
+
+            for (const stmt of statements) {
+                try {
+                    await connection.execute(stmt);
+                } catch (e) {
+                    // Ignore drop-table errors, show others
+                    if (!e.message.includes("ORA-00942")) {
+                        console.error("SQL Error:", e.message);
+                    }
+                }
+            }
+
+            await connection.commit();
+            return true;
+
+        } catch (err) {
+            console.error("Reset DB error:", err);
+            return false;
+        }
     });
 }
 
@@ -615,6 +648,29 @@ async function getPeriodsAboveAvgArtwork() {
     });
 }
 
+async function getArtworksExhibitedInAllVenues() {
+    return await withOracleDB(async (connection) => {
+        const result = await connection.execute(
+            `
+            SELECT a.artwork_id, a.aw_name
+            FROM Artwork2 a
+            WHERE NOT EXISTS (
+                SELECT v.venue_id
+                FROM Venue v
+                WHERE NOT EXISTS (
+                    SELECT 1
+                    FROM Exhibited_in e
+                    WHERE e.artwork_id = a.artwork_id
+                    AND e.venue_id = v.venue_id
+                )
+            )
+            `
+        );
+
+        return result.rows;
+    });
+}
+
 async function updateNameDemotable(oldName, newName) {
     return await withOracleDB(async (connection) => {
         const result = await connection.execute(
@@ -643,6 +699,7 @@ module.exports = {
     fetchDemotableFromDb,
     initiateDemotable,
     insertDemotable, 
+    resetDatabase,
     insertArtwork,
     updateArtwork,
     updateNameDemotable, 
@@ -652,6 +709,7 @@ module.exports = {
     projectPhotograph,
     joinArtworkArtistByMovement,
     getPeriodsAboveAvgArtwork,
+    getArtworksExhibitedInAllVenues,
     fetchArtworkFromDb,
     fetchOwnerFromDb,
     fetchMovementFromDb,

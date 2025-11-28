@@ -43,6 +43,13 @@
     <br>
     <hr><br>
 
+    <h2>Reset Entire Database For Artwork</h2>
+    <button id="resetDatabaseBtn">RESET DATABASE</button>
+    <div id="resetDatabaseMsg"></div>
+
+    <br>
+    <hr><br>
+
     <h2>Artwork</h2>
     <table id="artwork" border="1">
         <thead>
@@ -459,6 +466,28 @@
         </thead>
         <tbody id="nestedPeriodBody"></tbody>
     </table>
+
+    <br>
+    <hr><br>
+
+    <h2>Division: Artworks Exhibited in ALL Venues</h2>
+
+    <form id="divisionForm">
+        <button type="submit">Run Division Query</button>
+    </form>
+
+    <table id="divisionTable" border="1">
+        <thead>
+            <tr>
+                <th>Artwork ID</th>
+                <th>Artwork Name</th>
+            </tr>
+        </thead>
+        <tbody id="divisionBody"></tbody>
+    </table>
+
+    <br>
+    <hr><br>
 
     <h2>Update Name in DemoTable</h2>
     <p>The values are case sensitive and oif you enter in the wrong case, the update statement will not do anything.</p>
