@@ -271,7 +271,7 @@ async function deleteArtwork(event) {
     }
 }
 
-// Selection: 查询某年份 + 地点对应的 Period
+// Selection: Look up Period according to Year and Location
 async function selectPeriod(event) {
     event.preventDefault();
 
@@ -429,6 +429,55 @@ async function joinArtworkArtist(event) {
     });
 }
 
+// Grouping artworks by theme
+async function groupArtworkByTheme(event) {
+    if (event) {
+        event.preventDefault();
+    }
+
+    const response = await fetch('/groupArtworkByTheme', {
+        method: 'GET'
+    });
+
+    const responseData = await response.json();
+    const messageElement = document.getElementById('groupResultMsg');
+
+    if (responseData.success) {
+        const result = responseData.result;
+
+        messageElement.textContent = "The Grouping Result:";
+
+        const tableHead = document.getElementById('groupArtworkByThemeHead');
+        const tableBody = document.getElementById('groupArtworkByThemeBody');
+
+        // Clear the table
+        tableHead.innerHTML = "";
+        tableBody.innerHTML = "";
+
+        // Set the headers
+        tableHead.innerHTML = `
+            <th>Theme</th>
+            <th>Number of Artworks</th>
+        `;
+
+        // Insert data
+        result.forEach(row => {
+            const theme = row[0];
+            const count = row[1];
+
+            tableBody.innerHTML += `
+                <tr>
+                    <td>${theme}</td>
+                    <td>${count}</td>
+                </tr>
+            `;
+        });
+
+    } else {
+        messageElement.textContent = "Error grouping data!";
+    }
+}
+
 // Updates names in the demotable.
 async function updateNameDemotable(event) {
     event.preventDefault();
@@ -476,6 +525,7 @@ async function countDemotable() {
         alert("Error in count demotable!");
     }
 }
+
 
 
 // ---------------------------------------------------------------

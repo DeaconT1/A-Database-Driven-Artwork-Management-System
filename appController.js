@@ -206,6 +206,17 @@ router.get("/join-artwork-artist", async (req, res) => {
     });
 });
 
+// GET: /groupArtworkByTheme
+router.get("/groupArtworkByTheme", async (req, res) => {
+    const result = await appService.groupArtworkByTheme();
+    if (result) {
+        res.json({ success: true, result: result });
+    } else {
+        res.status(500).json({ success: false });
+    }
+});
+
+
 router.post("/update-name-demotable", async (req, res) => {
     const { oldName, newName } = req.body;
     const updateResult = await appService.updateNameDemotable(oldName, newName);

@@ -556,6 +556,21 @@ async function joinArtworkArtistByMovement(movement_name) {
     });
 }
 
+async function groupArtworkByTheme() {
+    return await withOracleDB(async (connection) => {
+        const result = await connection.execute(
+            `SELECT T.t_name AS theme, COUNT(A.artwork_id) AS num_artworks
+             FROM Theme T
+             LEFT JOIN Artwork2 A ON T.t_name = A.t_name
+             GROUP BY T.t_name
+             ORDER BY num_artworks DESC`,
+            [], 
+            { autoCommit: true }
+        );
+        return result.rows;
+    }).catch(() => false);
+}
+
 
 async function updateNameDemotable(oldName, newName) {
     return await withOracleDB(async (connection) => {
@@ -605,5 +620,6 @@ module.exports = {
     fetchImagesFromDb,
     fetchExhibitionFromDb,
     fetchVenueFromDb,
-    fetchExhibited_inFromDb
+    fetchExhibited_inFromDb,
+    groupArtworkByTheme
 };
