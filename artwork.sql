@@ -228,6 +228,20 @@ INSERT INTO Artwork1 VALUES (1948, 'New York', 'Modernism');
 INSERT INTO Artwork1 VALUES (1962, 'New York', 'Postmodernism');
 INSERT INTO Artwork1 VALUES (2010, 'Tokyo',    'Contemporary');
 INSERT INTO Artwork1 VALUES (1780, 'Venice',   'Neoclassicism');
+INSERT INTO Artwork1 (year_created, location, p_name)
+VALUES (1510, 'Florence', 'Renaissance');
+
+INSERT INTO Artwork1 (year_created, location, p_name) VALUES (1932, 'Barcelona', 'Surrealism');
+INSERT INTO Artwork1 (year_created, location, p_name) VALUES (1933, 'Barcelona', 'Surrealism');
+INSERT INTO Artwork1 (year_created, location, p_name) VALUES (1934, 'Barcelona', 'Surrealism');
+INSERT INTO Artwork1 (year_created, location, p_name) VALUES (1935, 'Barcelona', 'Surrealism');
+INSERT INTO Artwork1 (year_created, location, p_name) VALUES (1936, 'Barcelona', 'Surrealism');
+INSERT INTO Artwork1 (year_created, location, p_name) VALUES (1937, 'Barcelona', 'Surrealism');
+INSERT INTO Artwork1 (year_created, location, p_name) VALUES (1938, 'Barcelona', 'Surrealism');
+INSERT INTO Artwork1 (year_created, location, p_name) VALUES (1939, 'Barcelona', 'Surrealism');
+INSERT INTO Artwork1 (year_created, location, p_name) VALUES (1940, 'Barcelona', 'Surrealism');
+INSERT INTO Artwork1 (year_created, location, p_name) VALUES (1941, 'Barcelona', 'Surrealism');
+
 
 ------------------------------------------------------------
 -- Artwork2
@@ -282,6 +296,63 @@ INSERT INTO Artwork2
 (artist_id, aw_name, medium, artwork_id, owner_id, t_name, m_name, year_created, location)
 VALUES
 (10, 'Psyche Revived by Cupids Kiss','Marble',              10, 10, 'Mythology',  'Neoclassical Revival', 1780, 'Venice');
+
+INSERT INTO Artwork2
+(artist_id, aw_name, medium, artwork_id, owner_id, t_name, m_name, year_created, location)
+VALUES
+(1,  'Mona Lisa Copy', 'Oil Painting', 21, 1,
+ 'Portrait',          'High Renaissance',
+ 1510, 'Florence');
+
+ INSERT INTO Artwork2
+(artist_id, aw_name, medium, artwork_id, owner_id, t_name, m_name, year_created, location)
+VALUES
+(6, 'Dream Series I',   'Oil on Canvas', 11, 1,  'Dreams', 'Dream Surrealism', 1932, 'Barcelona');
+
+INSERT INTO Artwork2
+(artist_id, aw_name, medium, artwork_id, owner_id, t_name, m_name, year_created, location)
+VALUES
+(6, 'Dream Series II',  'Oil on Canvas', 12, 2,  'Dreams', 'Dream Surrealism', 1933, 'Barcelona');
+
+INSERT INTO Artwork2
+(artist_id, aw_name, medium, artwork_id, owner_id, t_name, m_name, year_created, location)
+VALUES
+(6, 'Dream Series III', 'Oil on Canvas', 13, 3,  'Dreams', 'Dream Surrealism', 1934, 'Barcelona');
+
+INSERT INTO Artwork2
+(artist_id, aw_name, medium, artwork_id, owner_id, t_name, m_name, year_created, location)
+VALUES
+(6, 'Dream Series IV',  'Oil on Canvas', 14, 4,  'Dreams', 'Dream Surrealism', 1935, 'Barcelona');
+
+INSERT INTO Artwork2
+(artist_id, aw_name, medium, artwork_id, owner_id, t_name, m_name, year_created, location)
+VALUES
+(6, 'Dream Series V',   'Oil on Canvas', 15, 5,  'Dreams', 'Dream Surrealism', 1936, 'Barcelona');
+
+INSERT INTO Artwork2
+(artist_id, aw_name, medium, artwork_id, owner_id, t_name, m_name, year_created, location)
+VALUES
+(6, 'Dream Series VI',  'Oil on Canvas', 16, 6,  'Dreams', 'Dream Surrealism', 1937, 'Barcelona');
+
+INSERT INTO Artwork2
+(artist_id, aw_name, medium, artwork_id, owner_id, t_name, m_name, year_created, location)
+VALUES
+(6, 'Dream Series VII', 'Oil on Canvas', 17, 7,  'Dreams', 'Dream Surrealism', 1938, 'Barcelona');
+
+INSERT INTO Artwork2
+(artist_id, aw_name, medium, artwork_id, owner_id, t_name, m_name, year_created, location)
+VALUES
+(6, 'Dream Series VIII','Oil on Canvas', 18, 8,  'Dreams', 'Dream Surrealism', 1939, 'Barcelona');
+
+INSERT INTO Artwork2
+(artist_id, aw_name, medium, artwork_id, owner_id, t_name, m_name, year_created, location)
+VALUES
+(6, 'Dream Series IX',  'Oil on Canvas', 19, 9,  'Dreams', 'Dream Surrealism', 1940, 'Barcelona');
+
+INSERT INTO Artwork2
+(artist_id, aw_name, medium, artwork_id, owner_id, t_name, m_name, year_created, location)
+VALUES
+(6, 'Dream Series X',   'Oil on Canvas', 20, 10, 'Dreams', 'Dream Surrealism', 1941, 'Barcelona');
 
 ------------------------------------------------------------
 -- Painting
@@ -399,6 +470,17 @@ INSERT INTO Exhibited_in VALUES (7,  6,  7);
 INSERT INTO Exhibited_in VALUES (8,  4,  8);
 INSERT INTO Exhibited_in VALUES (9,  9,  9);
 INSERT INTO Exhibited_in VALUES (10, 1, 10);
+
+INSERT INTO Exhibited_in VALUES (11, 1,  1);
+INSERT INTO Exhibited_in VALUES (11, 2,  2);
+INSERT INTO Exhibited_in VALUES (11, 3,  3);
+INSERT INTO Exhibited_in VALUES (11, 4,  4);
+INSERT INTO Exhibited_in VALUES (11, 5,  5);
+INSERT INTO Exhibited_in VALUES (11, 6,  6);
+INSERT INTO Exhibited_in VALUES (11, 7,  7);
+INSERT INTO Exhibited_in VALUES (11, 8,  8);
+INSERT INTO Exhibited_in VALUES (11, 9,  9);
+INSERT INTO Exhibited_in VALUES (11, 10, 10);
 
 CREATE OR REPLACE VIEW ArtworkView AS
 SELECT
