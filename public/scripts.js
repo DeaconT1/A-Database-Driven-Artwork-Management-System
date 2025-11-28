@@ -28,12 +28,12 @@ async function checkDbConnection() {
     statusElem.style.display = 'inline';
 
     response.text()
-    .then((text) => {
-        statusElem.textContent = text;
-    })
-    .catch((error) => {
-        statusElem.textContent = 'connection timed out';  // Adjust error handling if required.
-    });
+        .then((text) => {
+            statusElem.textContent = text;
+        })
+        .catch((error) => {
+            statusElem.textContent = 'connection timed out';  // Adjust error handling if required.
+        });
 }
 
 // Fetches data from the demotable and displays it.
@@ -60,7 +60,7 @@ async function fetchAndDisplayUsers() {
             cell.textContent = field;
         });
     });
-    
+
 
     const tables = ['Movement', 'Period', 'Theme', 'Artist', 'Painting', 'Sculpture', 'Photograph', 'Images', 'Exhibition', 'Venue', 'Exhibited_in', 'Owner', 'Artwork'];
 
@@ -223,8 +223,8 @@ async function loadDeleteArtworkOptions() {
 
     rows.forEach(row => {
         const artwork_id = row[0];
-        const aw_name    = row[1];  
-    
+        const aw_name = row[1];
+
         const opt = document.createElement('option');
         opt.value = artwork_id;
         opt.textContent = `${artwork_id} - ${aw_name}`;
@@ -259,7 +259,7 @@ async function deleteArtwork(event) {
 
             // Give user the list of artworks that could be deleted
             if (typeof fetchArtworkTable === 'function') {
-                await fetchArtworkTable();  
+                await fetchArtworkTable();
             }
             await loadDeleteArtworkOptions();
         } else {
@@ -276,7 +276,7 @@ async function selectPeriod(event) {
     event.preventDefault();
 
     const yearInput = document.getElementById('selectYear');
-    const locInput  = document.getElementById('selectLocation');
+    const locInput = document.getElementById('selectLocation');
     const resultDiv = document.getElementById('selectPeriodResult');
 
     const year = yearInput.value.trim();
@@ -336,10 +336,10 @@ async function projectPhotograph(event) {
     const data = await resp.json();
 
     const headRow = document.getElementById('projectionPhotographHead');
-    const body    = document.getElementById('projectionPhotographBody');
+    const body = document.getElementById('projectionPhotographBody');
 
     headRow.innerHTML = '';
-    body.innerHTML    = '';
+    body.innerHTML = '';
 
     if (!data.success) {
         const tr = document.createElement('tr');
@@ -352,16 +352,16 @@ async function projectPhotograph(event) {
     }
 
     const columns = data.columns;   // ['color'] or ['color','process']
-    const rows    = data.data || [];
+    const rows = data.data || [];
 
-    
+
     columns.forEach(col => {
         const th = document.createElement('th');
         th.textContent = col;
         headRow.appendChild(th);
     });
 
-    
+
     rows.forEach(row => {
         const tr = document.createElement('tr');
         row.forEach(value => {
@@ -526,6 +526,77 @@ async function groupArtworkByThemeHavingMoreThanOneArtworks(event) {
     }
 }
 
+// 9. Nested aggregation with GROUP BY (Periods with above-average artwork count)
+async function runNestedPeriodsQuery(event) {
+    event.preventDefault();
+
+    const head = document.getElementById('nestedPeriodHead');
+    const body = document.getElementById('nestedPeriodBody');
+
+    head.innerHTML = '';
+    body.innerHTML = '';
+
+    try {
+        const resp = await fetch('/nested-periods', { method: 'GET' });
+        const data = await resp.json();
+
+        if (!data.success) {
+            const tr = document.createElement('tr');
+            const td = document.createElement('td');
+            td.colSpan = 2;
+            td.textContent = `Error: ${data.error || 'query failed'}`;
+            tr.appendChild(td);
+            body.appendChild(tr);
+            return;
+        }
+
+        const rows = data.data || [];
+
+        // Headings：Period, Artwork Count
+        ['Period', 'Artwork Count'].forEach(text => {
+            const th = document.createElement('th');
+            th.textContent = text;
+            head.appendChild(th);
+        });
+
+        if (rows.length === 0) {
+            const tr = document.createElement('tr');
+            const td = document.createElement('td');
+            td.colSpan = 2;
+            td.textContent = 'No period has artwork count above the global average.';
+            tr.appendChild(td);
+            body.appendChild(tr);
+            return;
+        }
+
+        // Fill the data
+        rows.forEach(row => {
+            const tr = document.createElement('tr');
+            const p_name = row[0];
+            const cnt = row[1];
+
+            const td1 = document.createElement('td');
+            td1.textContent = p_name;
+            tr.appendChild(td1);
+
+            const td2 = document.createElement('td');
+            td2.textContent = cnt;
+            tr.appendChild(td2);
+
+            body.appendChild(tr);
+        });
+
+    } catch (e) {
+        console.error(e);
+        const tr = document.createElement('tr');
+        const td = document.createElement('td');
+        td.colSpan = 2;
+        td.textContent = 'Network or server error.';
+        tr.appendChild(td);
+        body.appendChild(tr);
+    }
+}
+
 // Updates names in the demotable.
 async function updateNameDemotable(event) {
     event.preventDefault();
@@ -579,7 +650,7 @@ async function countDemotable() {
 // ---------------------------------------------------------------
 // Initializes the webpage functionalities.
 // Add or remove event listeners based on the desired functionalities.
-window.onload = function() {
+window.onload = function () {
     checkDbConnection();
     fetchTableData();
     document.getElementById("resetDemotable").addEventListener("click", resetDemotable);
@@ -589,10 +660,14 @@ window.onload = function() {
     loadDeleteArtworkOptions();
     document.getElementById("selectPeriodForm").addEventListener("submit", selectPeriod);
     document.addEventListener("submit", projectPhotograph);
-    document.addEventListener("submit", joinArtworkArtist);
+    const joinForm = document.getElementById("joinArtworkArtistForm");
+    if (joinForm) {
+        joinForm.addEventListener("submit", joinArtworkArtist);
+    }
     document.getElementById("countDemotable").addEventListener("click", countDemotable);
     document.getElementById("insertArtwork").addEventListener("submit", insertArtwork);
     document.getElementById('updateArtwork').addEventListener('submit', updateArtwork);
+    document.addEventListener('submit', runNestedPeriodsQuery);
 };
 
 // General function to refresh the displayed table data. 

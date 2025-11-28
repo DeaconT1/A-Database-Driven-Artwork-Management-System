@@ -427,7 +427,8 @@
         <tbody id="groupArtworkByThemeBody"></tbody>
     </table>
 
-    <br><hr><br>
+    <br>
+    <hr><br>
 
     <h2>Finding Themes With More Than One Artworks</h2>
     <form id="groupArtworkByThemeMore">
@@ -441,7 +442,23 @@
         <tbody id="groupArtworkByThemeMoreBody"></tbody>
     </table>
 
-    <br><hr><br>
+    <br>
+    <hr><br>
+
+    <h2>Periods with Above-Average Artwork Count</h2>
+
+    <form id="nestedAggForm">
+        <button type="submit">Run Nested Aggregation Query</button>
+    </form>
+
+    <br>
+
+    <table id="nestedPeriodTable" border="1">
+        <thead>
+            <tr id="nestedPeriodHead"></tr>
+        </thead>
+        <tbody id="nestedPeriodBody"></tbody>
+    </table>
 
     <h2>Update Name in DemoTable</h2>
     <p>The values are case sensitive and oif you enter in the wrong case, the update statement will not do anything.</p>

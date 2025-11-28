@@ -587,6 +587,34 @@ async function groupArtworkByThemeHavingMoreThanOneArtworks() {
     }).catch(() => false);
 }
 
+// 9. Nested aggregation with GROUP BY:
+async function getPeriodsAboveAvgArtwork() {
+    return await withOracleDB(async (connection) => {
+        const sql = `
+            SELECT P.p_name,
+                   COUNT(*) AS artwork_count
+            FROM   Period   P
+                   JOIN Movement M ON P.p_name = M.p_name
+                   JOIN Artwork2 A ON M.m_name = A.m_name
+            GROUP  BY P.p_name
+            HAVING COUNT(*) >
+                   (
+                     SELECT AVG(cnt2)
+                     FROM (
+                         SELECT COUNT(*) AS cnt2
+                         FROM   Period   P2
+                                JOIN Movement M2 ON P2.p_name = M2.p_name
+                                JOIN Artwork2 A2 ON M2.m_name = A2.m_name
+                         GROUP  BY P2.p_name
+                     )
+                   )
+        `;
+
+        const result = await connection.execute(sql);
+        return result.rows;  // e.g. [ [ 'Renaissance', 3 ], [ 'Modernism', 2 ], ... ]
+    });
+}
+
 async function updateNameDemotable(oldName, newName) {
     return await withOracleDB(async (connection) => {
         const result = await connection.execute(
@@ -623,6 +651,7 @@ module.exports = {
     selectPeriodByYearAndLocation,
     projectPhotograph,
     joinArtworkArtistByMovement,
+    getPeriodsAboveAvgArtwork,
     fetchArtworkFromDb,
     fetchOwnerFromDb,
     fetchMovementFromDb,

@@ -226,6 +226,23 @@ router.get("/groupArtworkByThemeMore", async (req, res) => {
     }
 });
 
+// 9. Nested aggregation with GROUP BY:
+router.get("/nested-periods", async (req, res) => {
+    try {
+        const rows = await appService.getPeriodsAboveAvgArtwork();
+        res.json({
+            success: true,
+            data: rows  // [ [p_name, artwork_count], ... ]
+        });
+    } catch (err) {
+        console.error("Error in /nested-periods:", err);
+        res.status(500).json({
+            success: false,
+            error: err.message
+        });
+    }
+});
+
 
 router.post("/update-name-demotable", async (req, res) => {
     const { oldName, newName } = req.body;
