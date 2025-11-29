@@ -36,32 +36,8 @@ async function checkDbConnection() {
         });
 }
 
-// Fetches data from the demotable and displays it.
+// Fetches data from the tables and displays them.
 async function fetchAndDisplayUsers() {
-    const tableElement = document.getElementById('demotable');
-    const tableBody = tableElement.querySelector('tbody');
-
-    const response = await fetch('/demotable', {
-        method: 'GET'
-    });
-
-    const responseData = await response.json();
-    const demotableContent = responseData.data;
-
-    // Always clear old, already fetched data before new fetching process.
-    if (tableBody) {
-        tableBody.innerHTML = '';
-    }
-
-    demotableContent.forEach(user => {
-        const row = tableBody.insertRow();
-        user.forEach((field, index) => {
-            const cell = row.insertCell(index);
-            cell.textContent = field;
-        });
-    });
-
-
     const tables = ['Movement', 'Period', 'Theme', 'Artist', 'Painting', 'Sculpture', 'Photograph', 'Images', 'Exhibition', 'Venue', 'Exhibited_in', 'Owner', 'Artwork'];
 
     for (const tableName of tables) {
@@ -87,22 +63,6 @@ async function fetchAndDisplayUsers() {
     }
 }
 
-// This function resets or initializes the demotable.
-async function resetDemotable() {
-    const response = await fetch("/initiate-demotable", {
-        method: 'POST'
-    });
-    const responseData = await response.json();
-
-    if (responseData.success) {
-        const messageElement = document.getElementById('resetResultMsg');
-        messageElement.textContent = "demotable initiated successfully!";
-        fetchTableData();
-    } else {
-        alert("Error initiating table!");
-    }
-}
-
 async function resetDatabase() {
     const msg = document.getElementById("resetDatabaseMsg");
     msg.textContent = "Resetting database... please wait.";
@@ -121,35 +81,6 @@ async function resetDatabase() {
     } catch (err) {
         msg.textContent = "Network error while resetting database.";
         console.error(err);
-    }
-}
-
-// Inserts new records into the demotable.
-async function insertDemotable(event) {
-    event.preventDefault();
-
-    const idValue = document.getElementById('insertId').value;
-    const nameValue = document.getElementById('insertName').value;
-
-    const response = await fetch('/insert-demotable', {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-            id: idValue,
-            name: nameValue
-        })
-    });
-
-    const responseData = await response.json();
-    const messageElement = document.getElementById('insertResultMsg');
-
-    if (responseData.success) {
-        messageElement.textContent = "Data inserted successfully!";
-        fetchTableData();
-    } else {
-        messageElement.textContent = "Error inserting data!";
     }
 }
 
@@ -662,54 +593,6 @@ async function runDivision(event) {
         tbody.appendChild(tr);
     });
 }
-// Updates names in the demotable.
-async function updateNameDemotable(event) {
-    event.preventDefault();
-
-    const oldNameValue = document.getElementById('updateOldName').value;
-    const newNameValue = document.getElementById('updateNewName').value;
-
-    const response = await fetch('/update-name-demotable', {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-            oldName: oldNameValue,
-            newName: newNameValue
-        })
-    });
-
-    const responseData = await response.json();
-    const messageElement = document.getElementById('updateNameResultMsg');
-
-    if (responseData.success) {
-        messageElement.textContent = "Name updated successfully!";
-        fetchTableData();
-    } else {
-        messageElement.textContent = "Error updating name!";
-    }
-}
-
-
-// Counts rows in the demotable.
-// Modify the function accordingly if using different aggregate functions or procedures.
-async function countDemotable() {
-    const response = await fetch("/count-demotable", {
-        method: 'GET'
-    });
-
-    const responseData = await response.json();
-    const messageElement = document.getElementById('countResultMsg');
-
-    if (responseData.success) {
-        const tupleCount = responseData.count;
-        messageElement.textContent = `The number of tuples in demotable: ${tupleCount}`;
-    } else {
-        alert("Error in count demotable!");
-    }
-}
-
 
 
 // ---------------------------------------------------------------
@@ -718,21 +601,6 @@ async function countDemotable() {
 window.onload = function () {
     checkDbConnection();
     fetchTableData();
-    // reset demotable
-    const btnResetDemo = document.getElementById("resetDemotable");
-    if (btnResetDemo) btnResetDemo.addEventListener("click", resetDemotable);
-
-    // reset our table(artwork)
-    const resetDB = document.getElementById("resetDatabaseBtn");
-    if (resetDB) resetDB.addEventListener("click", resetDatabase);
-
-    // insert demotable
-    const formInsertDemo = document.getElementById("insertDemotable");
-    if (formInsertDemo) formInsertDemo.addEventListener("submit", insertDemotable);
-
-    // update demotable name
-    const formUpdateDemo = document.getElementById("updateNameDemotable");
-    if (formUpdateDemo) formUpdateDemo.addEventListener("submit", updateNameDemotable);
 
     // delete artwork
     const deleteForm = document.getElementById("deleteArtwork");

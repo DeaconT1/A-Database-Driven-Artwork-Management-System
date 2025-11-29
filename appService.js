@@ -77,15 +77,6 @@ async function testOracleConnection() {
     });
 }
 
-async function fetchDemotableFromDb() {
-    return await withOracleDB(async (connection) => {
-        const result = await connection.execute('SELECT * FROM DEMOTABLE');
-        return result.rows;
-    }).catch(() => {
-        return [];
-    });
-}
-
 async function resetDatabase() {
     return await withOracleDB(async (connection) => {
         try {
@@ -249,39 +240,6 @@ async function fetchExhibited_inFromDb() {
     }).catch(() => []);
 }
 
-async function initiateDemotable() {
-    return await withOracleDB(async (connection) => {
-        try {
-            await connection.execute(`DROP TABLE DEMOTABLE`);
-        } catch(err) {
-            console.log('Table might not exist, proceeding to create...');
-        }
-
-        const result = await connection.execute(`
-            CREATE TABLE DEMOTABLE (
-                id NUMBER PRIMARY KEY,
-                name VARCHAR2(20)
-            )
-        `);
-        return true;
-    }).catch(() => {
-        return false;
-    });
-}
-
-async function insertDemotable(id, name) {
-    return await withOracleDB(async (connection) => {
-        const result = await connection.execute(
-            `INSERT INTO DEMOTABLE (id, name) VALUES (:id, :name)`,
-            [id, name],
-            { autoCommit: true }
-        );
-
-        return result.rowsAffected && result.rowsAffected > 0;
-    }).catch(() => {
-        return false;
-    });
-}
 
 async function insertArtwork(
     artist_id, aw_name, location, year_created, medium, artwork_id, p_name, owner_id, t_name, m_name
@@ -658,7 +616,7 @@ async function getArtworksExhibitedInAllVenues() {
                 SELECT v.venue_id
                 FROM Venue v
                 WHERE NOT EXISTS (
-                    SELECT 1
+                    SELECT *
                     FROM Exhibited_in e
                     WHERE e.artwork_id = a.artwork_id
                     AND e.venue_id = v.venue_id
@@ -671,39 +629,11 @@ async function getArtworksExhibitedInAllVenues() {
     });
 }
 
-async function updateNameDemotable(oldName, newName) {
-    return await withOracleDB(async (connection) => {
-        const result = await connection.execute(
-            `UPDATE DEMOTABLE SET name=:newName where name=:oldName`,
-            [newName, oldName],
-            { autoCommit: true }
-        );
-
-        return result.rowsAffected && result.rowsAffected > 0;
-    }).catch(() => {
-        return false;
-    });
-}
-
-async function countDemotable() {
-    return await withOracleDB(async (connection) => {
-        const result = await connection.execute('SELECT Count(*) FROM DEMOTABLE');
-        return result.rows[0][0];
-    }).catch(() => {
-        return -1;
-    });
-}
-
 module.exports = {
     testOracleConnection,
-    fetchDemotableFromDb,
-    initiateDemotable,
-    insertDemotable, 
     resetDatabase,
     insertArtwork,
     updateArtwork,
-    updateNameDemotable, 
-    countDemotable,
     deleteArtwork,
     selectPeriodByYearAndLocation,
     projectPhotograph,
